@@ -27,3 +27,5 @@ exec bash anvil/run.sh run-501
 - 先前的 SpeedrunGPT v9 四卡配方按前 1,000 万目标评测，实测 149.244 秒。另附使用整片评测的 ANVIL2 run-350。[SpeedrunGPT v9](speedrun/README.md) · [run-350 实验记录](results/run-350.md)
 
 训练数据从课程共享盘读取。权重、内核缓存和本地运行产物由 Git 忽略规则管理。
+
+另见 [`longling-refine`](https://github.com/dongyingyibadao/convex_homework/tree/longling-refine) 分支：包含 `ultimate_speedrun/`（MoE + CPLM + SSMax + 因果检索 + ExactCounts/DocChain/ChainFit）、纯神经备用版 `super_speedrun/` 与《大白话实战指南》。
