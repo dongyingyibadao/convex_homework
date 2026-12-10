@@ -27,7 +27,7 @@
 | L01、L02 | [旧版截断转写](sources/2026-12-01/asr-v1.md) · [旧版纪要摘录](sources/2026-12-01/notes-v1.md) | 项目已有材料，可与清晰版对照；两版转写时间起点请按各文件核对。 |
 | N01、N02 | [竞赛公告原图](sources/2026-12-09/announcement.png) · [群通知正文](sources/2026-12-09/group-notice.md) | 用户在 12 月 9 日转发，覆盖补充规则、滚榜起点、材料与点券。 |
 | N03 | [训练卡数补充通知](sources/2026-12-09/training-hardware.md) | 用户在本次对话中转引的课程约束。 |
-| W01、W02 | [规则页快照](sources/2026-12-09/rules.html) · [日志解析器快照](sources/2026-12-09/course-log.mjs) | 12 月 9 日从课程网站读取，可追溯当日提交口径。[在线规则](https://sii-course-leaderboard.tail14358f.ts.net/rules.html) |
+| W01、W02 | [规则页快照](sources/2026-12-09/rules.html) · [日志解析器快照](sources/2026-12-09/course-log.mjs) | 12 月 9 日从课程网站读取，可追溯当日提交口径。[在线规则](https://sii-speedrun-course.maskyuanzh.com/rules.html) |
 | N04 | [12 月 10 日竞赛补充通知](sources/2026-12-10/competition-supplement.md) | 用户转发的课程公告，统一 10M 验证范围，补充预热计时及共享盘迁移要求。 |
 | W03 | [官网 OLMo 2 1B 基线日志头](sources/2026-12-09/olmo2-baseline-header.txt) | 官网基线使用 2,048 上下文、固定前 10,420,224 个验证目标。课程公布的 11,672.607 秒对应该口径。本组整片评测计 99,999,999 个目标。 |
 
