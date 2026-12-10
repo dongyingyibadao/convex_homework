@@ -1,0 +1,64 @@
+{
+  "run_id": "u6_750_chain",
+  "world_size": 4,
+  "steps": 750,
+  "num_scheduled_iterations": 740,
+  "num_extension_iterations": 10,
+  "stage_batch_sizes": [
+    131072,
+    131072,
+    131072,
+    131072,
+    131072
+  ],
+  "tokens_seen": 98304000,
+  "val_tokens": 10000000,
+  "val_batch_size": 1048576,
+  "val_loss": 3.25931724502116,
+  "wall_clock_seconds": 60.49853496067226,
+  "qualified": true,
+  "model_params": 347974717,
+  "ngram_rows": 2130000,
+  "ngram_dim": 768,
+  "ngram_params": 1635840000,
+  "total_params": 1983814717,
+  "canon_mask": false,
+  "lr_scale": 1.0,
+  "val_loss_net": 3.3582987683489747,
+  "use_table_vote": true,
+  "val_index_shards": 101,
+  "retrieval_audit": {
+    "shards": 101,
+    "build_threads": 72,
+    "ready_seconds_on_clock": 41.743,
+    "allocation_seconds": 2.188,
+    "build_seconds": 38.271,
+    "release_seconds": 0.0
+  },
+  "sampled_p_mode": "balanced",
+  "warmup": {
+    "total_warmup_seconds": 86.74,
+    "val_prewarm_seconds": 3.1,
+    "train_capture_data": "25 sampled steps from fineweb_train shards (for kernel compile & CUDA graph capture only)",
+    "val_prewarm_data": "1 synthetic random-token forward pass under torch.no_grad() (zero access to fineweb_val)",
+    "restored_states": [
+      "model parameters & buffers (state_dict deep copy)",
+      "optimizer moments, velocities, step counters, split_embed flag (training_manager.reset)",
+      "YaRN rotary tables (yarn.reset)",
+      "sharded n-gram table weights, exp_avg_sq, last_event, adam_events (ngram_table.reset)",
+      "value_embeds sparse gradient buffer & replica state (value_embed_pull.reset)",
+      "sampled_softmax negative sweep & stratified RNG/counts (sampled_softmax.reset)",
+      "sampled_head RNG counter (reset to SAMPLE_RANK)",
+      "FP8 attention/MLP/MoE weight caches & amax bootstrap (rearm_fp8_bootstrap + quantize_*)",
+      "canon_mask (zeroed), prefix_table (-1), cplm_diag (zeroed)",
+      "fresh training data stream started from shard 0 token 0 after reset"
+    ]
+  },
+  "val_records": [
+    [
+      750,
+      3.25931724502116,
+      60.49853496067226
+    ]
+  ]
+}

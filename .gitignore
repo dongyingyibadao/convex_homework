@@ -34,3 +34,8 @@ cookies*
 *.log
 core
 core.*
+
+# longling-refine additions
+logs/
+target/
+!**/norm_map_pr375.npy
