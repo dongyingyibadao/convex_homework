@@ -1,0 +1,456 @@
+--- /dev/null
++++ b/COURSE-RULES.md
+@@ -0,0 +1,5 @@
++# 2026-12-10 competition supplement
++
++Validation uses the first 10,000,000 next-token targets of the original FineWeb validation shard. The source file is verified by SHA-256. The final partial context contributes only real labels. The timer begins immediately before the first training update and includes synchronized validation. Initialization and code-only AOT compilation precede training. The trainer performs no model warmup. The complete source snapshot includes the Python launcher, CUDA compilation recipe, project CUDA sources, model code and inference entry point.
++
++Source notice: references/sources/2026-12-10/competition-supplement.md
+--- a/launch.py
++++ b/launch.py
+@@ -22,5 +22,5 @@
+ ROOT = Path(__file__).resolve().parent
+ PUBLIC = Path("/inspire/qb-ilm2/project/convex-and-nonlinear-optimization/public")
+-VALIDATION_TARGETS = 10_420_224
++VALIDATION_TARGETS = 10_000_000
+ VALIDATION_SHA256 = "5b95c8e0966f0861685b307b23dc5ae42b228ef74b28cb499784ae021f201640"
+ FA3_DIRECTORY = PUBLIC / "submissions/dual-ascent/run-012/fa3pkg/fa3_local"
+@@ -56,6 +56,5 @@
+ 
+ def sha256(path):
+-    with path.open("rb") as stream:
+-        return hashlib.file_digest(stream, "sha256").hexdigest()
++    return native_extensions.sha256(path)
+ 
+ 
+@@ -68,4 +67,24 @@
+     nvcc = shutil.which("nvcc")
+     return Path(nvcc).resolve().parent.parent if nvcc else Path("/usr/local/cuda")
++
++
++def verify_prebuilt(path):
++    import platform
++    import torch
++    manifest = json.loads((path / "manifest.json").read_text())
++    recipe = manifest["recipe"]
++    runtime = {"torch_version": str(torch.__version__), "torch_commit": torch.version.git_version,
++               "torch_cuda": torch.version.cuda, "torch_cxx11_abi": torch.compiled_with_cxx11_abi(),
++               "python_abi": sysconfig.get_config_var("SOABI"), "machine": platform.machine(),
++               "libc": list(platform.libc_ver())}
++    if any(recipe[key] != value for key, value in runtime.items()):
++        raise ValueError(f"AOT build is incompatible with the active runtime: {runtime}")
++    if recipe["recipe_sha256"] != sha256(ROOT / "native_extensions.py"):
++        raise ValueError("AOT build recipe differs from the archived source")
++    if recipe["extensions"] != native_extensions.extension_specs(torch):
++        raise ValueError("AOT CUDA source fingerprints differ from the archived source")
++    if native_extensions.cache_path(path.parent, recipe) != path:
++        raise ValueError("AOT build directory disagrees with the recipe fingerprint")
++    return native_extensions.verify(path.parent, recipe)
+ 
+ 
+@@ -79,6 +98,8 @@
+         "--eval-start-step", str(args.eval_start or args.steps),
+         "--eval-every", str(args.eval_every), "--eval-dense-every", str(args.eval_every),
+-        "--out", str(args.out / "model"), "--val-tokens", str(VALIDATION_TARGETS),
++        "--out", str(args.out / "model"), "--val-tokens", str(args.val_tokens),
+         *("--no-preload-ram",) * args.no_preload_ram,
++        *("--development", "--no-save", "--target-val-loss", "0") * args.development,
++        *("--checkpoint-max-seconds", str(args.checkpoint_max_seconds)) * (args.checkpoint_max_seconds is not None),
+     ]
+ 
+@@ -99,4 +120,7 @@
+     parser.add_argument("--eval-every", type=int, default=25)
+     parser.add_argument("--seed", type=int, default=42)
++    parser.add_argument("--development", action="store_true")
++    parser.add_argument("--val-tokens", type=int, default=VALIDATION_TARGETS)
++    parser.add_argument("--checkpoint-max-seconds", type=float)
+     parser.add_argument("--no-preload-ram", action="store_true")
+     parser.add_argument("--no-save-if-unqualified", action="store_true")
+@@ -118,4 +142,6 @@
+         if args.eval_start is not None and not 1 <= args.eval_start <= args.steps + args.ext_steps:
+             parser.error("The first evaluation must be within the planned run")
++        if not args.development and args.val_tokens != VALIDATION_TARGETS:
++            parser.error("Formal runs require the first 10,000,000 targets")
+         args.out = args.out.resolve()
+         args.data = args.data.resolve()
+@@ -135,8 +161,12 @@
+     if int(version[2]) != 8:
+         print(f"Compiler CUDA 12.{version[2]}; reference recipe used CUDA 12.8", flush=True)
++    prebuilt = args.extension_cache and not args.build_extensions and (args.extension_cache / "manifest.json").is_file()
+     include = Path(sysconfig.get_path("include"))
+-    if not (include / "Python.h").is_file() or not shutil.which("c++"):
++    if not prebuilt and (not (include / "Python.h").is_file() or not shutil.which("c++")):
+         parser.error("The active Python headers and a C++ compiler are required")
+-    if not (shutil.which("ninja") or (Path(sys.executable).parent / "ninja").is_file()):
++    tools = ROOT.parent / "tools"
++    if (tools / "ninja").is_file():
++        os.environ["PATH"] = str(tools) + os.pathsep + os.environ["PATH"]
++    if not prebuilt and not (shutil.which("ninja") or (Path(sys.executable).parent / "ninja").is_file()):
+         parser.error("Install ninja in the active Python environment")
+     os.environ.update({
+@@ -152,11 +182,14 @@
+         if args.build_extensions:
+             os.environ["CUDA_VISIBLE_DEVICES"] = ""
+-        recipe = native_extensions.cache_recipe(cuda)
+-        if args.build_extensions:
++        if prebuilt:
++            cache = verify_prebuilt(cache_root)
++        elif args.build_extensions:
++            recipe = native_extensions.cache_recipe(cuda)
+             cache = native_extensions.build(cache_root, recipe)
+             print(json.dumps({"extension_cache": str(cache),
+                               "wall_clock_seconds": (perf_counter_ns() - started) / 1e9}))
+             return 0
+-        cache = native_extensions.verify(cache_root, recipe)
++        else:
++            cache = native_extensions.verify(cache_root, native_extensions.cache_recipe(cuda))
+     visible = os.environ.get("CUDA_VISIBLE_DEVICES")
+     device_selection = ["--id=" + visible] if visible else []
+@@ -179,12 +212,14 @@
+     shutil.copyfile(ROOT / "upstream/infer.py", args.out / "infer.py")
+     log = args.out / f"{args.team}__model-speedrungpt-v9__data-base__params-fa3-fork__{args.run_id}.txt"
++    validation_name = "fineweb_train_000103.bin" if args.development else "fineweb_val_000000.bin"
+     prep = {
+         "tokenizer": "GPT-2", "block_tokens": 2048,
+-        "validation_target_tokens": VALIDATION_TARGETS, "validation_first_target_index": 1,
+-        "validation_sha256": VALIDATION_SHA256,
++        "validation_target_tokens": args.val_tokens, "validation_first_target_index": 1,
++        "validation_sha256": sha256(args.data / validation_name) if args.development else VALIDATION_SHA256,
++        "validation_shard": validation_name,
+     }
+     params = {"steps": args.steps + args.ext_steps, "base_steps": args.steps,
+               "world_size": 4, "seed": args.seed, "stage_micro_batches": [16, 24, 32],
+-              "clock": "launcher_entry_to_synchronized_validation", "native_attention": "FA3",
++              "clock": "first_training_update_to_synchronized_validation", "native_attention": "FA3",
+               "fa3_sha256": FA3_SHA256,
+               "rank_start": "torchrun_fork_before_cuda",
+@@ -198,8 +233,8 @@
+         header.write_text(
+             "Title: SpeedrunGPT v9 with FlashAttention 3 and shared CPU imports\n"
+-            "Description: Public log 39 architecture with random initialization and a single clock from launcher entry. "
++            "Description: Public log 39 architecture and course log 108/run812 training source with random initialization and a training clock from the first update through synchronized validation. "
+             "The CPU-only torchrun parent shares its imports with the workers before each rank initializes CUDA. "
+             "Native varlen FlashAttention 3, progressive microbatches and sampled softmax with full-head fallback. "
+-            "Validation scores the fixed FineWeb prefix with the complete GPT-2 vocabulary.\n"
++            "Validation scores the first 10,000,000 next-token targets in the original FineWeb order with the full GPT-2 vocabulary.\n"
+             "Dataset: FineWeb sample-10BT\n"
+             f"Preprocess: {json.dumps(prep)}\n"
+@@ -209,4 +244,5 @@
+         env = os.environ | {
+             "SPEEDRUN_CLOCK_START_NS": str(started),
++            "COURSE_TIMING": "formal_training",
+             "SPEEDRUN_USE_FA2": "1", "SPEEDRUN_REQUIRE_NATIVE_FLASH": "1",
+             "SPEEDRUN_FA3_DIR": str(fa3),
+@@ -217,6 +253,11 @@
+             "TORCHINDUCTOR_CACHE_DIR": str(temp / "inductor"),
+             "TRITON_CACHE_DIR": str(temp / "triton"),
++            "CUDA_CACHE_PATH": str(temp / "cuda-driver"),
+             "HF_HUB_OFFLINE": "1", "PYTHONUNBUFFERED": "1",
+         }
++        public_runtime = PUBLIC / "submissions/course-assigned-15/run-027/runtime"
++        env["LD_LIBRARY_PATH"] = os.pathsep.join([str(public_runtime / "cuda13"),
++                                                 str(public_runtime / "compat"),
++                                                 os.environ.get("LD_LIBRARY_PATH", "")])
+         return subprocess.run(
+             [sys.executable, str(ROOT / "upstream/run_log.py"),
+--- a/native_extensions.py
++++ b/native_extensions.py
+@@ -2,4 +2,5 @@
+ 
+ from contextlib import contextmanager
++from concurrent.futures import ThreadPoolExecutor
+ import fcntl
+ import hashlib
+@@ -23,6 +24,9 @@
+ 
+ def sha256(path):
++    digest = hashlib.sha256()
+     with path.open("rb") as stream:
+-        return hashlib.file_digest(stream, "sha256").hexdigest()
++        for chunk in iter(lambda: stream.read(4 << 20), b""):
++            digest.update(chunk)
++    return digest.hexdigest()
+ 
+ 
+@@ -127,6 +131,6 @@
+             stage = workspace / "artifacts"
+             stage.mkdir()
+-            artifacts = {}
+-            for cache_name, spec in recipe["extensions"].items():
++            def build_extension(item):
++                cache_name, spec = item
+                 work = workspace / spec["module"]
+                 work.mkdir()
+@@ -137,5 +141,8 @@
+                 library = stage / cache_name
+                 shutil.copyfile(built.__file__, library)
+-                artifacts[cache_name] = sha256(library)
++                return cache_name, sha256(library)
++            workers = int(os.environ.get("SPEEDRUN_AOT_JOBS", "1"))
++            with ThreadPoolExecutor(max_workers=workers) as pool:
++                artifacts = dict(pool.map(build_extension, recipe["extensions"].items()))
+             (stage / "manifest.json").write_text(
+                 json.dumps({"recipe": recipe, "artifacts": artifacts}, indent=2) + "\n",
+--- a/upstream/data.py
++++ b/upstream/data.py
+@@ -5,8 +5,7 @@
+   - token_count * uint16 GPT-2 token IDs (vocab 50,257, EOS=50,256)
+ 
+-Validation matches the EXACT official course evaluation protocol:
+-  - Fixed first 10,420,224 target tokens of fineweb_val_000000.bin
+-    (5,088 contiguous non-overlapping 2048-token blocks; adjacent windows share
+-    one boundary input token so each next-token target occurs exactly once).
++Validation covers every target in fineweb_val_000000.bin. Contiguous
++2048-token windows share a single boundary token, and the final partial
++window is padded only for model execution.
+ """
+ 
+@@ -30,5 +29,5 @@
+ GPT2_VOCAB_SIZE = 50_257
+ GPT2_EOS = 50_256
+-OFFICIAL_VAL_TARGET_TOKENS = 10_420_224  # 318 * 4 * 4 * 2048 == 5088 * 2048
++OFFICIAL_VAL_TARGET_TOKENS = 10_000_000
+ 
+ 
+@@ -50,5 +49,6 @@
+ def list_fineweb_shards(root: Path, max_train_shards: int | None = None) -> tuple[list[Path], list[Path]]:
+     val_paths = sorted(root.glob("fineweb_val_*.bin"))
+-    train_paths = sorted(root.glob("fineweb_train_*.bin"))
++    train_paths = [p for p in sorted(root.glob("fineweb_train_*.bin"))
++                   if p.name != "fineweb_train_000103.bin"]
+     if not val_paths:
+         raise FileNotFoundError(f"No fineweb_val_*.bin found in {root}")
+@@ -391,6 +391,22 @@
+ 
+ 
++def validation_rows(val_paths, seq_len, target_tokens, rank, world_size):
++    if len(val_paths) != 1 or not 0 < target_tokens <= read_shard_header(val_paths[0]) - 1:
++        raise ValueError("Validation requires an exact target range in a single FineWeb shard")
++    total_blocks = (target_tokens + seq_len - 1) // seq_len
++    per_rank, rem = divmod(total_blocks, world_size)
++    start = rank * per_rank + min(rank, rem)
++    end = start + per_rank + (rank < rem)
++    data = np.memmap(val_paths[0], dtype="<u2", mode="r", offset=HEADER_BYTES)
++    arr = np.full((end - start, seq_len + 1), GPT2_EOS, dtype=np.uint16)
++    for local, block in enumerate(range(start, end)):
++        offset = block * seq_len
++        count = min(seq_len, target_tokens - offset)
++        arr[local, :count + 1] = data[offset:offset + count + 1]
++    return arr, start
++
++
+ class CachedOfficialValShard:
+-    """Pins this rank's exact slice of the official 10,420,224-token val shard in VRAM (~5.2 MB on 4 GPU)."""
++    """Pins this rank's exact slice of all original validation targets in VRAM."""
+ 
+     def __init__(
+@@ -404,28 +420,19 @@
+         target_tokens: int = OFFICIAL_VAL_TARGET_TOKENS,
+     ):
+-        if target_tokens % seq_len != 0:
+-            raise ValueError(f"target_tokens={target_tokens} must be divisible by seq_len={seq_len}")
+-        total_blocks = target_tokens // seq_len
+-        blocks = FineWebMemmapBlocks(val_paths, seq_len=seq_len)
+-        if blocks.total_blocks < total_blocks:
+-            raise ValueError(f"Validation shard has only {blocks.total_blocks * seq_len} tokens < {target_tokens}")
+-
+-        per_rank = total_blocks // world_size
+-        rem = total_blocks % world_size
+-        start = rank * per_rank + min(rank, rem)
+-        end = start + per_rank + (1 if rank < rem else 0)
+-        self.num_blocks = end - start
++        arr, start = validation_rows(val_paths, seq_len, target_tokens, rank, world_size)
++        self.num_blocks = len(arr)
+         self.target_tokens = target_tokens
+         self.eval_micro_batch = eval_micro_batch
+         self.device = device
+ 
+-        arr = blocks.get_batch_range_u16(start, self.num_blocks)
+         self._data_u16 = torch.from_numpy(arr).to(device)  # [num_blocks, seq_len + 1] uint16
+         # Precompute exact FA2 varlen cu_seqlens + max_seqlen once before t_start (0 eval sync!)
+         self.cu_batches: list[tuple[Tensor, int]] = []
++        self.batch_targets: list[int] = []
+         for s in range(0, self.num_blocks, self.eval_micro_batch):
+             e = min(s + self.eval_micro_batch, self.num_blocks)
+             x2d = arr[s:e, :-1]
+             span = (e - s) * seq_len
++            self.batch_targets.append(min(span, target_tokens - (start + s) * seq_len))
+             is_st = (x2d == GPT2_EOS)
+             is_st[:, 0] = True
+@@ -455,25 +462,17 @@
+ ):
+     """Streaming exact official validation iterator (used by offline verify_val.py)."""
+-    if target_tokens % seq_len != 0:
+-        raise ValueError(f"target_tokens={target_tokens} must be divisible by seq_len={seq_len}")
+-    total_blocks = target_tokens // seq_len
+-    blocks = FineWebMemmapBlocks(val_paths, seq_len=seq_len)
+-    if blocks.total_blocks < total_blocks:
+-        raise ValueError(f"Validation shard has only {blocks.total_blocks * seq_len} tokens < {target_tokens}")
+-
+-    per_rank = total_blocks // world_size
+-    rem = total_blocks % world_size
+-    start = rank * per_rank + min(rank, rem)
+-    end = start + per_rank + (1 if rank < rem else 0)
+-
+-    for b in range(start, end, eval_micro_batch):
+-        cnt = min(eval_micro_batch, end - b)
+-        x, y = blocks.get_batch_range(b, cnt)
++    arr, start = validation_rows(val_paths, seq_len, target_tokens, rank, world_size)
++
++    def as_batch(rows):
++        t = torch.from_numpy(rows.astype(np.int64))
++        x, y = t[:, :-1].contiguous(), t[:, 1:].contiguous()
+         if device is not None:
+-            if device.type == "cuda":
+-                x = x.pin_memory().to(device, non_blocking=True)
+-                y = y.pin_memory().to(device, non_blocking=True)
+-            else:
+-                x = x.to(device)
+-                y = y.to(device)
+-        yield x, y
++            x, y = x.to(device), y.to(device)
++        return x, y
++
++    full = min(len(arr), max(0, target_tokens // seq_len - start))
++    for b in range(0, full, eval_micro_batch):
++        yield as_batch(arr[b:min(full, b + eval_micro_batch)])
++    if full < len(arr):
++        tail = target_tokens % seq_len
++        yield as_batch(arr[full:full + 1, :tail + 1])
+--- a/upstream/run_log.py
++++ b/upstream/run_log.py
+@@ -70,8 +70,13 @@
+         return
+     steps = count_completed_steps(output, planned_steps)
+-    if steps is None or not (0 < steps < planned_steps):
++    if steps is None or not (0 < steps <= planned_steps):
+         return
+ 
+-    parameters.update(steps=steps, planned_max_steps=planned_steps)
++    if steps < planned_steps:
++        parameters.update(steps=steps, planned_max_steps=planned_steps)
++    manifest_path = output.parent / "manifest.json"
++    if manifest_path.is_file():
++        manifest = json.loads(manifest_path.read_text())
++        parameters.update(model_parameters=manifest["model_parameters"], config=manifest["config"])
+     final_header = header[: field.start(1)] + json.dumps(parameters, ensure_ascii=False) + header[field.end(1) :]
+     tmp_path: Path | None = None
+--- a/upstream/train.py
++++ b/upstream/train.py
+@@ -238,6 +238,10 @@
+         if orig_b < x_in.size(0):
+             hidden = hidden[:orig_b]
++        valid = val_cache.batch_targets[bi]
++        if valid < y.numel():
++            hidden = hidden.reshape(-1, hidden.size(-1))[:valid]
++            y = y.reshape(-1)[:valid]
+         mean_loss = raw_model.eval_loss_from_hidden(hidden, y, workspace=flce_ws)
+-        n_tok = float(y.numel())
++        n_tok = float(valid)
+         loss_sum.add_(mean_loss.double() * n_tok)
+         tok_count.add_(n_tok)
+@@ -458,4 +462,6 @@
+     # Validation & output
+     p.add_argument("--val-tokens", type=int, default=OFFICIAL_VAL_TARGET_TOKENS)
++    p.add_argument("--development", action="store_true")
++    p.add_argument("--checkpoint-max-seconds", type=float)
+     p.add_argument("--eval-start-step", type=int, default=1750)
+     p.add_argument("--eval-every", type=int, default=100)
+@@ -471,6 +477,19 @@
+     clock_start_ns = int(os.environ.get("SPEEDRUN_CLOCK_START_NS") or time.perf_counter_ns())
+     args = parse_args()
++    formal_timing = os.environ.get("COURSE_TIMING") == "formal_training"
++    if formal_timing and args.dummy_warmup:
++        raise ValueError("This recipe has no separate model warmup")
++    timing_origin = ("first_training_update_to_synchronized_validation" if formal_timing
++                     else "launcher_entry_to_synchronized_validation")
+     rank, world_size, _local_rank, device = setup_distributed()
+     is_master = (rank == 0)
++    if not args.development:
++        if args.smoke or args.val_tokens != OFFICIAL_VAL_TARGET_TOKENS or world_size != 4 or device.type != "cuda":
++            raise ValueError("Formal runs require four H200 ranks and the first 10,000,000 validation targets")
++        properties = torch.cuda.get_device_properties(device)
++        hardware = [None] * world_size
++        dist.all_gather_object(hardware, (properties.name, str(properties.uuid)))
++        if len({uid for _, uid in hardware}) != 4 or any("H200" not in name for name, _ in hardware):
++            raise ValueError(f"Formal runs require four distinct H200 devices: {hardware}")
+ 
+     short_ws = tuple(int(x.strip()) for x in args.short_windows.split(",") if x.strip())
+@@ -622,4 +641,8 @@
+ 
+     train_paths, val_paths = list_fineweb_shards(args.fineweb, max_train_shards=args.max_train_shards)
++    if args.development:
++        val_paths = [args.fineweb / "fineweb_train_000103.bin"]
++    else:
++        val_paths = [args.fineweb / "fineweb_val_000000.bin"]
+     stream = DistributedTrainStream(
+         train_paths,
+@@ -697,4 +720,16 @@
+     if not 500_000_000 < counts["total"] < 2_000_000_000:
+         raise ValueError(f"Model parameter count outside the course range: {counts['total']:,}")
++    if is_master:
++        manifest = {"arguments": vars(args) | {"eval_seq_len": args.seq_len},
++                    "config": cfg.to_dict(), "model_parameters": counts["total"],
++                    "world_size": world_size, "holdout": val_paths[0].name,
++                    "holdout_targets": args.val_tokens,
++                    "training_shards": [path.name for path in train_paths],
++                    "timing_origin": timing_origin,
++                    "warmup": {"data": "none", "elapsed_seconds": 0, "restored_state": [],
++                               "aot_compile": "code_only"}}
++        if not args.development:
++            manifest["training_devices"] = hardware
++        (args.out.parent / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n")
+ 
+     mb_tokens_ref = world_size * args.seq_len
+@@ -893,5 +928,9 @@
+     training_start_ns = time.perf_counter_ns()
+     if is_master:
+-        print(f"[setup] elapsed_seconds={(training_start_ns - clock_start_ns) / 1e9:.6f}", flush=True)
++        setup_seconds = (training_start_ns - clock_start_ns) / 1e9
++        print(f"[setup] elapsed_seconds={setup_seconds:.6f}", flush=True)
++        print('[warmup] {"data":"none","elapsed_seconds":0,"restored_state":[],"aot_compile":"code_only"}', flush=True)
++    if formal_timing:
++        clock_start_ns = training_start_ns
+     first_step_seconds = 0.0
+     last_wall = 0.0
+@@ -1280,4 +1319,5 @@
+             )
+             if should_eval:
++                before_validation = (time.perf_counter_ns() - clock_start_ns) / 1e9
+                 _drain_deferred_ag()
+                 _launch_head_ag_if_deferred()
+@@ -1333,10 +1373,17 @@
+                 if val_loss <= 3.33:
+                     dense_eval = True
+-                if first_qualifying is None and val_loss <= 3.28:
++                if not args.development and first_qualifying is None and val_loss <= 3.28:
+                     first_qualifying = (step, val_loss, elapsed)
+ 
+                 if is_master:
++                    scope = "holdout" if args.development else "validation"
++                    report = {"scope": scope, "step": step, "loss": val_loss,
++                              "wall_clock_seconds": elapsed, "before_validation_seconds": before_validation,
++                              "validation_seconds": elapsed - before_validation,
++                              "targets": args.val_tokens, "training_targets": total_tokens_seen}
++                    with (args.out.parent / "evaluations.jsonl").open("a") as output:
++                        output.write(json.dumps(report) + "\n")
+                     print(
+-                        f"validation_step:{step}/{planned_steps} val_loss:{val_loss:.10f} wall_clock_seconds:{elapsed:.6f}",
++                        f"{scope}_step:{step}/{planned_steps} val_loss:{val_loss:.10f} wall_clock_seconds:{elapsed:.6f}",
+                         flush=True,
+                     )
+@@ -1385,4 +1432,6 @@
+         first_qualifying is not None or os.environ.get("COURSE_SKIP_UNQUALIFIED_EXPORT") != "1"
+     )
++    if args.checkpoint_max_seconds is not None:
++        should_save = should_save and first_qualifying is not None and first_qualifying[2] < args.checkpoint_max_seconds
+     extra_state_cpu = sparse_mgr.gather_state_dict_cpu() if (sparse_mgr is not None and should_save) else None
+     sp_ovf = sparse_mgr.total_overflow() if sparse_mgr is not None else {}
+@@ -1414,4 +1463,7 @@
+ 
+     if is_master:
++        manifest.update(config=raw_model.cfg.to_dict(), completed_steps=completed_steps,
++                        completed_training_targets=total_tokens_seen)
++        (args.out.parent / "manifest.json").write_text(json.dumps(manifest, indent=2, default=str) + "\n")
+         print(
+             f"[summary] completed_steps={completed_steps}/{planned_steps} tokens_seen={total_tokens_seen:,} "

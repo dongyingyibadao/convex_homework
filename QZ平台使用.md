@@ -4,13 +4,13 @@
 
 ## 1. 在共享存储准备代码与环境
 
-先把 GitHub 仓库克隆到自己在平台上的共享工作目录，确保训练容器能够访问该目录。检查课程公共数据路径以及自己的目录写权限。运行 `bash runtime/setup.sh` 准备依赖及 FA3，或使用已有的兼容运行时，详情见 [环境说明](runtime/README.md)。
+先把 GitHub 仓库克隆到自己在平台上的共享工作目录，确保训练容器能够访问该目录。检查课程公共数据路径以及自己的目录写权限。运行 `bash speedrun/setup.sh` 准备最新配方源码及 CUDA 扩展，或使用已有的兼容运行时，详情见 [环境说明](speedrun/README.md)。
 
 从项目根目录运行以下命令可以查看环境、数据和启动参数。
 
 ```bash
-.runtime/venv/bin/python -m race.audit
-.runtime/venv/bin/python launch.py --run-id run-501 --dry-run
+python3 -m race.audit
+bash speedrun/run.sh run-501 --print-command
 ```
 
 ## 2. 新建分布式训练任务
@@ -36,8 +36,8 @@
 在启动命令中填写实际代码目录和运行编号。
 
 ```bash
-cd /path/to/team_share
-exec .runtime/venv/bin/python launch.py --run-id run-501
+cd /path/to/convex_homework
+exec bash speedrun/run.sh run-501
 ```
 
 启动器使用 `torch.distributed.run --standalone --nproc-per-node=4`，在同一个任务内启动 4 个训练进程。正式入口收集每个 worker 的 GPU 名称及 UUID、完整日志和累计计时。
@@ -45,7 +45,7 @@ exec .runtime/venv/bin/python launch.py --run-id run-501
 ## 3. 查看进度，结束与复跑
 
 - 在任务详情页确认所属项目、实际 GPU 数和卡型、作业状态与日志。排队时记录该任务的 ID 以便继续查看。
-- 作业进入运行状态后，日志会按训练步输出 `train_loss`。程序完成验证后写入 `validation_step`、`val_loss` 和 `wall_clock_seconds`。也可从共享存储读取本次输出目录中的 `metrics.log` 和 `evaluations.jsonl`。
+- 作业进入运行状态后，日志会按训练步输出 `train_loss`。程序完成验证后写入 `validation_step`、`val_loss` 和 `wall_clock_seconds`。也可从共享存储读取本次输出目录中的课程 TXT 和 `evaluations.jsonl`。
 - 正常结束后核对退出状态和结果，平台会在成功保留时间结束后释放卡。需要主动结束或排队模式选错时在任务详情页停止或撤回自己的任务。
 - 失败时查任务日志与生成的文件，修好路径、依赖或资源问题后使用新任务名和新运行编号重新提交。正式复跑从随机初始参数开始。每个运行编号对应独立的本地及公共提交目录。
 

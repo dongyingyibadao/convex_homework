@@ -108,5 +108,15 @@
     "path": "sources/2026-12-09/olmo2-baseline-header.txt",
     "bytes": 1656,
     "sha256": "a973f2d9921d3aee6b38a0d207b3fc7f19836faa70076573cbf9dc4c4e8427bc"
+  },
+  {
+    "id": "N04",
+    "kind": "用户转发的课程补充公告",
+    "source_date": "2026-12-10",
+    "archived_on": "2026-12-10",
+    "origin": "12 月 10 日课程竞赛补充通知",
+    "path": "sources/2026-12-10/competition-supplement.md",
+    "bytes": 3272,
+    "sha256": "72d8f18a81eeae7febe9cd73ac81bd470af99a39c9a83e9fe34ed4bd5c7174b6"
   }
 ]
