@@ -1,0 +1,66 @@
+{
+  "run": 833,
+  "leaderboard_log_id": 125,
+  "log_sha256": "e6f5f1c0f24a33e71893abb49ae082b86c0c532f68088ac667f89e7f86cdece4",
+  "evaluation": {
+    "scope": "validation",
+    "step": 1310,
+    "loss": 3.2776298915505606,
+    "wall_clock_seconds": 39.70580293610692,
+    "targets": 10000000,
+    "timing_origin": "formal_training_after_verified_reset",
+    "cold_wall_clock_seconds": 452.9738260600716,
+    "independent_loss": 3.27831778,
+    "independent_targets": 10000000,
+    "independent_devices": 1
+  },
+  "world_size": 4,
+  "device_type": "NVIDIA H200",
+  "parameters": {
+    "dense": 283260574,
+    "ngram": 1610612736,
+    "total": 1893873310,
+    "ngram_rows": 2097152,
+    "ngram_dim": 768
+  },
+  "recipe": {
+    "NGRAM_ROWS": "2097152",
+    "NGRAM_DIM": "768",
+    "MODEL_DIM": "768",
+    "VAL_INDEX_SHARDS": "103",
+    "RETR_BUILD_THREADS": "48",
+    "RETRAIN_CANDIDATES": "2",
+    "REVAL_CANDIDATES": "8",
+    "NUM_SCHEDULED_ITERATIONS": "1300",
+    "LR_SCALE": "1.0",
+    "TRAIN_SEED": "1",
+    "VAL_AT": "",
+    "CANON_MASK": "0",
+    "STAGE_SHIFT": "0",
+    "STOP_AT_TARGET": "1",
+    "VAL_TOKENS": "10000000",
+    "COURSE_SMOKE": "0",
+    "TORCHINDUCTOR_COMPILE_THREADS": "12"
+  },
+  "validation_shard_sha256": "5b95c8e0966f0861685b307b23dc5ae42b228ef74b28cb499784ae021f201640",
+  "retrieval": {
+    "training_shards": 103,
+    "corpus_tokens": 10255324043,
+    "index_table_bytes": 103079215104,
+    "index_peak_host_estimate_bytes": 316689909277,
+    "build_threads": 48,
+    "index_ready_seconds": 30.933901639655232
+  },
+  "warmup": {
+    "training_compile_seconds": 354.48936098255217,
+    "evaluation_compile_seconds": 22.118803983554244,
+    "state_restore_seconds": 0.019627830013632774,
+    "setup_seconds": 413.26802312396467
+  },
+  "software": {
+    "torch": "2.10.0+cu128",
+    "triton": "3.6.0",
+    "numpy": "2.5.5",
+    "tiktoken": "0.12.0"
+  }
+}
