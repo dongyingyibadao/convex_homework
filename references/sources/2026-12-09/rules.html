@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>评测规则 · Model Lab</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --ink: light-dark(#0f1115, #f9fafb);
+      --muted: light-dark(#56616f, #adb6c4);
+      --panel: light-dark(#f1f4f8, #1d222b);
+      --line: light-dark(#dbe2eb, #353d49);
+      --accent: light-dark(#2e5cc5, #91b6ff);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); font: 1rem/1.65 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    header, main { width: min(100% - 2rem, 48rem); margin-inline: auto; }
+    header { display: flex; align-items: center; justify-content: space-between; min-height: 4.25rem; border-bottom: 1px solid var(--line); }
+    a { color: var(--accent); text-underline-offset: 0.2em; }
+    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .brand { color: var(--ink); font: bold 1.28rem Georgia, serif; text-decoration: none; }
+    main { padding-block: 1.7rem 2.5rem; }
+    h1 { margin: 0 0 1.4rem; font: 400 clamp(2.2rem, 6vw, 3.3rem)/1.15 Georgia, "Songti SC", SimSun, serif; }
+    section + section { margin-top: 1.45rem; padding-top: 1.15rem; border-top: 1px solid var(--line); }
+    h2 { margin: 0 0 0.4rem; font-size: 1.15rem; }
+    p { margin: 0.48rem 0; color: var(--muted); }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    code { overflow-wrap: anywhere; }
+    pre { margin: 0.7rem 0; padding: 0.8rem; border-radius: 0.55rem; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.88rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./index.html">Model Lab</a>
+    <a href="./index.html#submit">提交日志</a>
+  </header>
+  <main>
+    <h1>评测规则</h1>
+    <section aria-labelledby="training">
+      <h2 id="training">从零训练</h2>
+      <p>课程提供 OLMo 2 1B 和 ModelForge 1.002B 两套基线，也可选择 Qwen 文本模型结构。训练从随机初始化开始。</p>
+      <p>课程基线用 GPT-2 tokenizer 和配套的 FineWeb 分片。可以加训练数据，公开验证分片须原样使用并与训练数据分开。所有参赛成绩使用同一套公开 FineWeb 验证分片。</p>
+    </section>
+    <section aria-labelledby="submission">
+      <h2 id="submission">提交日志、权重和推理脚本</h2>
+      <p>用学号登录并加入队伍，再到「提交日志」选择 TXT 并校验。日志开头用 <code>Title</code> 写核心改动，用 <code>Description</code> 写做法，正文保留源码、<code>nvidia-smi</code> 和每步 <code>train_loss</code>。文件名用英文小写、数字及连字符，沿用基线的段写 <code>base</code>。</p>
+      <p>每次验证完成时输出一行 <code>validation_step:100/1000 val_loss:3.27 wall_clock_seconds:420.5</code>。耗时填从正式开训到该次验证结束的累计秒数。</p>
+      <p>从课程发放的公共目录开始，按 <code>submissions/&lt;队伍&gt;/&lt;运行编号&gt;/</code> 存放同一次训练的日志、完整权重、配置、tokenizer 和推理代码。ModelForge 提交 <code>model/model.pt</code>，采用课程推理脚本时还需放入同级的 <code>upstream/</code>。</p>
+      <pre>submissions/team-a/run-001/
+  team-a__model-base__data-base__params-base__run-001.txt
+  model/
+  infer.py</pre>
+      <p>日志预检通过后，确认运行目录的材料已放齐。填写从课程共享目录起算的权重路径和推理脚本路径，再点「提交训练日志」。网站保存原始 TXT 和路径登记，达标日志自动更新榜单，各队可通过共享目录核对材料。</p>
+      <p>提交前在运行目录执行下面的推理命令，确认能离线加载。可下载 <a href="./course/infer.py" download>OLMo 和 Qwen 参考脚本</a>或 <a href="./course/modelforge-infer.py" download>ModelForge 参考脚本</a>。</p>
+      <pre>python infer.py --model-dir model --prompt "Hello"</pre>
+    </section>
+    <section aria-labelledby="score">
+      <h2 id="score">查看成绩</h2>
+      <p>网站校验通过后，读取日志中第一次验证 Loss ≤ 3.28 的记录。每队取最快一次达标提交，按实际耗时从短到长排名，用时相同并列。</p>
+      <p>从正式开训计时，到首次达标的验证完成。训练中的验证计入用时，排队在计时区间之外。</p>
+      <p><strong>评分规则、排名和每条上榜提交完全公开透明。</strong> 点击榜单上的「查看日志」可在线查看 TXT。各队可通过榜单上的运行目录查看模型权重和推理代码，互相核对验证结果和用时。</p>
+    </section>
+  </main>
+</body>
+</html>

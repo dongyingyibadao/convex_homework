@@ -1,0 +1,13 @@
+课程基线 · OLMo 2 1B：首次达标第 11000 步，实际耗时 11672.607 秒。已移除节点通信诊断。
+
+Title: OLMo 2 四卡从零训练基线
+Description:
+  Model: OLMo 2 1B 的文本架构，使用 GPT-2 词表，权重随机初始化。
+  Data: 原版 FineWeb Speedrun GPT-2 分片，按 2048 tokens 分块。公开验证取固定前 10420224 个目标 token。
+  Params: 四卡 DDP，BF16，AdamW 峰值学习率 0.0004，线性 warmup 382 步后余弦衰减。每卡 micro-batch 4，累积 4 次。公开验证 loss 小于 3.23 时结束。
+Dataset: FineWeb sample-10BT
+Preprocess: {"block_tokens":2048,"tokenizer":"openai-community/gpt2","document_start":"eos","split":"modded-nanogpt","validation_target_tokens":10420224}
+Architecture: OLMo 2 dense causal LM, 16 layers, hidden size 2048, GPT-2 vocabulary
+Parameters: {"world_size": 4, "steps": 13000, "micro_batch": 4, "accumulation": 4, "tokens_per_step": 131072, "lr": 0.0004, "min_lr": 4e-05, "warmup_steps": 382, "adam_betas": [0.9, 0.95], "weight_decay": 0.1, "grad_clip": 1.0, "eval_steps": 500, "eval_batches_per_rank": 318, "target_val_loss": 3.23, "seed": 42, "planned_max_steps": 30517}
+Command: torchrun --standalone --nproc-per-node=4 course/main.py --model olmo2-1b --legacy-gpt2 --fineweb data/fineweb10B --tokenizer data/tokenizers/gpt2 --sequence-length 2048 --micro-batch 4 --accumulation 4 --no-gradient-checkpointing --lr 4e-4 --min-lr 4e-5 --adam-beta2 0.95 --steps 30517 --warmup-steps 382 --eval-steps 500 --eval-batches 318 --target-val-loss 3.23 --save-steps 4000 --checkpoint-dir runs/olmo2-h200-v1/checkpoints --out submissions/course-baseline/run-001/model
+

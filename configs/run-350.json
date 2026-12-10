@@ -1,0 +1,59 @@
+{
+  "--model-config": {
+    "triton_qk_rotary": true,
+    "triton_residual_norm": true,
+    "triton_post_mixer": true,
+    "fp8_head_dual_layout": true,
+    "triton_residual_blend": true,
+    "attention_backend": "fa3",
+    "lexical_table_shapes": [
+      [
+        2097152,
+        384
+      ],
+      [
+        4194304,
+        128
+      ]
+    ],
+    "adaptive_cutoffs": [
+      3072,
+      8192,
+      16384,
+      28672
+    ],
+    "sparse_update_every": 8
+  },
+  "--optimizer": "muon",
+  "--head-mode": "bf16-fused",
+  "--eval-head-mode": "bf16-aligned",
+  "--batch-size": "16",
+  "--grad-accum": "1",
+  "--seq-len": "2048",
+  "--initial-seq-len": "512",
+  "--context-switch-step": "385",
+  "--eval-seq-len": "2048",
+  "--val-batch-size": "64",
+  "--steps": "3150",
+  "--first-val": "3150",
+  "--val-every": "3150",
+  "--warmup": "35",
+  "--muon-lr": "0.025",
+  "--lr": "0.004",
+  "--pair-lr": "0.04",
+  "--cooldown-fraction": "0.75",
+  "--seed": "127",
+  "--validation-targets": "99999999",
+  "--average-last": "0.1",
+  "--batch-growth": "769:24,1537:32",
+  "--attention-window-schedule": "1:128:384,387:384:896,1092:640:1408,2057:768:1664",
+  "--document-prefix-schedule": "1:896,387:2048,1092:3072",
+  "--ddp-bf16-compress": true,
+  "--muon-normalize-rows": true,
+  "--phrase-lr-multiplier": "6.0",
+  "--skip-nonqualifying-checkpoint": true,
+  "--cooldown-basis": "tokens",
+  "--dense-batch-lr-exponent": "0.30",
+  "--sparse-batch-lr-exponent": "0.10",
+  "--anvil-matrix": true
+}

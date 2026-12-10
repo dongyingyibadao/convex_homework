@@ -1,0 +1,175 @@
+{
+  "run": 350,
+  "model_parameters": 1595734819,
+  "cuda_devices": 4,
+  "score": {
+    "scope": "validation",
+    "step": 3150,
+    "loss": 3.276677844456224,
+    "wall_clock_seconds": 362.71733090188354,
+    "before_validation_seconds": 347.7800958780572,
+    "validation_seconds": 14.93723502382636,
+    "targets": 99999999,
+    "training_targets": 674758656,
+    "averaged_snapshots": 39
+  },
+  "receipt": {
+    "id": 102,
+    "sha256": "2ee8858844bcbdeabb94a9ab1d63ece078b7a6faffd56232b0e2e3b6bcdf713e",
+    "qualifying": {
+      "score": 3.276677844456,
+      "wall_clock_seconds": 362.717331
+    }
+  },
+  "original_recipe_source_sha256": {
+    "LICENSE": "8c8d17398ecce3dd3fcb1bb77b5d268a427f8250f364ac655c9b38df5b693f6b",
+    "adaptive_head.py": "0b39a800609a7f526940055b2d2157e957282b7e66a0509d12c7e50b5581194f",
+    "anvil_attention.py": "e7aed935e9f79a2867dccc45ed52f947cf1112fbeb9b30ef78eb0eaab3acce83",
+    "document_prefix.py": "45c37f0b478ff7159a54dd7e5fab915d5f9b217b843a8fa26e4e9be75e56e090",
+    "fp8_linear.py": "42db56caf47b76824f9f6766dde12424a34cc065376c7cfb36ce5dd7f9400c06",
+    "fused_head.py": "642ff3a4589914bf0da4bdd13909bbe6bba24cb16d6f567b55466c9a2189c40b",
+    "infer.py": "6c4f3156a4e44cc8dad9e652b9bcf314d318e483ba5d50bbb495da3ab81914bd",
+    "model.py": "8f42ef812f81ddc587253db354d9075a48ec4f7bf8669381dc0c9457458995e3",
+    "muon.py": "2859fb2163f3f936238d70d31a4166e4882e30ffc94c3c0fcc7677726cfa6a3b",
+    "pointer_head.py": "d210bc8cc35e5829e3ddac61e4a321b2c49836b7e49b54dc9d93a45fc11ab762",
+    "sampled_vocabulary.py": "36b2295e87ffb207dd774633615fa1044375a5736dbbb82e337c9b8f5176fb5d",
+    "sparse_optim.py": "e95839dc93b60b7f91b585d0c8156a07097b6f5fde43c07aff2270a728d0aec0",
+    "train.py": "3b5ec627bb46398366cfa1c001f87df3920b3ff43237d7b63fd448d9867622bf",
+    "triton_post_mixer.py": "9b53629ff6ccea45328426cb8c2b25400bb92904f141444fecb1b5c501527834",
+    "triton_relu_squared.py": "98f2a2be8ddcb584e7c87929e5e982e76c6dac42be9ad0ac870bf75eb97712d2",
+    "triton_residual_blend.py": "0e365eecf6dea3370dcadd3a1ec7e73c7dcaff634655f2a1bbfda2ade94243f5",
+    "triton_rms.py": "a239541fb7c4a44d1dd16efbd81822dde32ca9c4fd1dd5765d62e65b965956bf",
+    "triton_rotary.py": "dbf87e07bb6da9849a99bd1733af6f4f9dc13de9bb3d0aaa4471fe9e61362b50"
+  },
+  "original_config": {
+    "vocab_size": 50257,
+    "adaptive_cutoffs": [
+      3072,
+      8192,
+      16384,
+      28672
+    ],
+    "block_size": 2048,
+    "eos_token": 50256,
+    "n_embd": 768,
+    "n_head": 6,
+    "rotary_width": 64,
+    "mlp_hidden": 2816,
+    "mixer_rank": 64,
+    "mixer_groups": 12,
+    "pair_buckets": 262144,
+    "trigram_buckets": 262144,
+    "lexical_table_shapes": [
+      [
+        2097152,
+        384
+      ],
+      [
+        4194304,
+        128
+      ]
+    ],
+    "sign_rows": 8192,
+    "early_context": 512,
+    "early_short_window": 128,
+    "early_long_window": 384,
+    "short_window": 384,
+    "long_window": 896,
+    "eval_long_window": 2560,
+    "attention_backend": "fa3",
+    "training_window_history": [
+      [
+        128,
+        384
+      ],
+      [
+        384,
+        896
+      ],
+      [
+        640,
+        1408
+      ],
+      [
+        768,
+        1664
+      ]
+    ],
+    "sparse_beta2": 0.95,
+    "sparse_communication_bf16": true,
+    "sparse_packed_communication": false,
+    "sparse_fused_update": false,
+    "sparse_grouped_communication": true,
+    "sparse_update_every": 8,
+    "sparse_accumulation_bf16": true,
+    "fp8_dense": "none",
+    "triton_relu_squared": true,
+    "triton_qk_rotary": true,
+    "triton_residual_norm": true,
+    "triton_post_mixer": true,
+    "fp8_head_dual_layout": true,
+    "triton_residual_blend": true
+  },
+  "original_python_and_dependencies": {
+    "torch": "2.10.0+cu128",
+    "torch_cuda": "12.8",
+    "triton": "3.6.0"
+  },
+  "original_fa3_build": {
+    "flash_attention_commit": "5231d95fe13733fb534c01895f7ea88c6a6c7793",
+    "cutlass_commit": "c506e16788cb08416a4a57e11a9067beeee29420",
+    "extension": "flash_attn_3_cuda.cpython-310-x86_64-linux-gnu.so",
+    "sha256": "95a2c44fcb800879164000f1fe86b0532160b041abc59c83c1563602c42f9522",
+    "build_toolkit": "CUDA 12.4",
+    "cxx11_abi": true
+  },
+  "original_checkpoint_max_seconds": 363.653694,
+  "training_batch_schedule": [
+    {
+      "first_step": 1,
+      "batch_size_per_rank": 16,
+      "global_targets_per_step": 131072
+    },
+    {
+      "first_step": 769,
+      "batch_size_per_rank": 24,
+      "global_targets_per_step": 196608
+    },
+    {
+      "first_step": 1537,
+      "batch_size_per_rank": 32,
+      "global_targets_per_step": 262144
+    }
+  ],
+  "learning_rate_schedule": {
+    "cooldown_basis": "tokens",
+    "cooldown_fraction": 0.75,
+    "planned_training_targets": 674758656,
+    "dense_batch_lr_exponent": 0.3,
+    "sparse_batch_lr_exponent": 0.1,
+    "stages": [
+      {
+        "first_step": 1,
+        "training_targets_before": 0,
+        "batch_ratio": 1.0,
+        "dense_multiplier": 1.0,
+        "sparse_multiplier": 1.0
+      },
+      {
+        "first_step": 769,
+        "training_targets_before": 100663296,
+        "batch_ratio": 1.5,
+        "dense_multiplier": 1.1293469354568555,
+        "sparse_multiplier": 1.0413797439924106
+      },
+      {
+        "first_step": 1537,
+        "training_targets_before": 251658240,
+        "batch_ratio": 2.0,
+        "dense_multiplier": 1.2311444133449163,
+        "sparse_multiplier": 1.0717734625362931
+      }
+    ]
+  },
+  "timing_origin": "rank0_process_entry_before_torch_import"
+}

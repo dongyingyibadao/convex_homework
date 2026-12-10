@@ -1,0 +1,112 @@
+[
+  {
+    "id": "L01",
+    "kind": "项目原有截断逐字稿",
+    "source_date": "2026-12-01",
+    "archived_on": "2026-12-09",
+    "origin": "大作业布置 · 原始逐字稿截断（00_00–17_47）.md",
+    "original_filename": "大作业布置 · 原始逐字稿截断（00_00–17_47）.md",
+    "path": "sources/2026-12-01/asr-v1.md",
+    "bytes": 14348,
+    "sha256": "40ae00d65f51b3819f5d312f186dae14868b72db50bb5e645e3296a113d4da2b"
+  },
+  {
+    "id": "L02",
+    "kind": "项目原有智能纪要摘录",
+    "source_date": "2026-12-01",
+    "archived_on": "2026-12-09",
+    "origin": "大作业要求摘录 · 凸优化课程（源自 2026-12-01 智能纪要）.md",
+    "original_filename": "大作业要求摘录 · 凸优化课程（源自 2026-12-01 智能纪要）.md",
+    "path": "sources/2026-12-01/notes-v1.md",
+    "bytes": 7356,
+    "sha256": "320719638aa343af6ed08868ef03736f56ba8571eb3470b752384c0631de5e35",
+    "source_sha256": "447170a6de65eec46cb0d532ffbed62454ae1b89c12cc25866ee5518116cd737",
+    "editorial_note": "保留纪要正文，移除飞书临时图片授权链接。"
+  },
+  {
+    "id": "L03",
+    "kind": "用户提供的清晰版 ASR 时间戳逐字稿",
+    "source_date": "2026-12-01",
+    "archived_on": "2026-12-09",
+    "origin": "用户提供的课程附件",
+    "original_filename": "大作业讲解_前20分钟_转写稿（原始）.md",
+    "path": "sources/2026-12-01/asr-v2.md",
+    "bytes": 53339,
+    "sha256": "9b3e27376317739b3c9f9f90523ebefd7b35c0223284924b1ad6b89dc0da1e03"
+  },
+  {
+    "id": "L04",
+    "kind": "用户提供的清晰版录音派生总结",
+    "source_date": "2026-12-01",
+    "archived_on": "2026-12-09",
+    "origin": "用户提供的课程附件",
+    "original_filename": "大作业讲解_前20分钟_内容总结.md",
+    "path": "sources/2026-12-01/notes-v2.md",
+    "bytes": 9129,
+    "sha256": "62ad7d489eed56b4b0052f23c49e9be57e057860c036a01abd7f538dbbba113a"
+  },
+  {
+    "id": "N01",
+    "kind": "用户转发的课程竞赛公告原图",
+    "source_date": "2026-12-09",
+    "archived_on": "2026-12-09",
+    "origin": "用户提供的课程附件",
+    "original_filename": "codex-clipboard-fd2aaa2b-2baf-4ab6-aacf-fa5cfd065bc9.png",
+    "path": "sources/2026-12-09/announcement.png",
+    "bytes": 8140454,
+    "sha256": "30ce70e0abe69302578e45b2040d726b39100ee03cc72f7411e97afc01930293"
+  },
+  {
+    "id": "W01",
+    "kind": "课程网站规则页快照",
+    "source_date": "2026-12-09",
+    "archived_on": "2026-12-09",
+    "origin": "https://sii-course-leaderboard.tail14358f.ts.net/rules.html",
+    "original_filename": "rules.html",
+    "path": "sources/2026-12-09/rules.html",
+    "bytes": 4830,
+    "sha256": "b452c2fc72665cea1dddae2f76ee06e86a29f8cb0ab0652c654e71dd11e61d04"
+  },
+  {
+    "id": "W02",
+    "kind": "课程网站实际发布的日志解析器",
+    "source_date": "2026-12-09",
+    "archived_on": "2026-12-09",
+    "origin": "https://sii-course-leaderboard.tail14358f.ts.net/course-log.js",
+    "original_filename": "course-log.js",
+    "path": "sources/2026-12-09/course-log.mjs",
+    "bytes": 6170,
+    "sha256": "e66a85f9d59aa8b9ef6390a77d643d4d701e81a274b41d187c5beb256411b76a"
+  },
+  {
+    "id": "N02",
+    "kind": "聊天中用户转引的课程通知正文，按 Markdown 转存",
+    "source_date": "2026-12-09",
+    "archived_on": "2026-12-09",
+    "origin": "本次对话第一条作业任务消息「重要通知」",
+    "path": "sources/2026-12-09/group-notice.md",
+    "bytes": 578,
+    "sha256": "bfb0d3da1842db185bbf7de05590edf8b36760dbb1dbab714f85179baf59c405"
+  },
+  {
+    "id": "N03",
+    "kind": "聊天中用户转引的课程训练卡数补充通知",
+    "source_date": "2026-12-09",
+    "archived_on": "2026-12-09",
+    "origin": "本次对话中用户转引的 4×H200 训练限制",
+    "path": "sources/2026-12-09/training-hardware.md",
+    "bytes": 87,
+    "sha256": "f41cc47336b1f44a9fd8daf19655fef186de48146b328109324aa8f50aeec69c"
+  },
+  {
+    "id": "W03",
+    "kind": "官网 OLMo 2 1B 基线 TXT，自首字节至原始硬件段之前的描述、超参数及训练命令",
+    "source_date": "2026-11-29",
+    "archived_on": "2026-12-09",
+    "origin": "https://sii-course-leaderboard.tail14358f.ts.net/baseline-logs/olmo2-1b.txt",
+    "original_filename": "olmo2-1b.txt",
+    "path": "sources/2026-12-09/olmo2-baseline-header.txt",
+    "bytes": 1656,
+    "sha256": "a973f2d9921d3aee6b38a0d207b3fc7f19836faa70076573cbf9dc4c4e8427bc"
+  }
+]
