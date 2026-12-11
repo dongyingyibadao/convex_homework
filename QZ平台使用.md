@@ -4,13 +4,13 @@
 
 ## 1. 在共享存储准备代码与环境
 
-先把 GitHub 仓库克隆到自己在平台上的共享工作目录，确保训练容器能够访问该目录。检查课程公共数据路径以及自己的目录写权限。运行 `bash anvil/setup.sh` 准备run-833 源码和检索运行环境，或使用已有的兼容运行时，详情见 [环境说明](anvil/README.md)。
+先把 GitHub 仓库克隆到自己在平台上的共享工作目录，确保训练容器能够访问该目录。检查课程公共数据路径以及自己的目录写权限。按复现说明准备 run-1868 的 Python 运行时，再执行 `python3 -m cplm.replay --prepare-only` 恢复源码。[环境说明](cplm/README.md)
 
 从项目根目录运行以下命令可以查看环境、数据和启动参数。
 
 ```bash
 python3 -m race.audit
-bash anvil/run.sh run-501 --print-command
+python3 -m cplm.replay run-1901 --print-command
 ```
 
 ## 2. 新建分布式训练任务
@@ -20,7 +20,7 @@ bash anvil/run.sh run-501 --print-command
 | 字段 | 设置 |
 | --- | --- |
 | 所属项目 | 凸优化与非线性优化 |
-| 任务名称 | 组内唯一，例如 `convex-run-501` |
+| 任务名称 | 组内唯一，例如 `convex-run-1901` |
 | 框架 | PyTorch |
 | 镜像 | 官方 CUDA/NVIDIA 镜像 `25.02-cuda12.8.0-py3`，按当前平台可选项检查系统兼容性 |
 | 实例数 | 1 |
@@ -31,13 +31,13 @@ bash anvil/run.sh run-501 --print-command
 | 运行时间 | 单个正式配方可设 20 分钟，按任务准备和训练预算调整 |
 | 成功后保留 | 60 秒，平台允许时可按需调整 |
 
-资源池选择以平台当时显示的可用规格、同机 GPU 数量、CPU、内存和排队信息为准。run-833 的资源预检会记录实际采用的训练分片数和索引线程数，原运行分别为 103 和 48。若暂时没有符合四卡规格的空闲节点，可以正常进入该池的分布式训练队列。调度及资源回收由 QZ 完成。
+资源池选择以平台当时显示的可用规格、同机 GPU 数量、CPU、内存和排队信息为准。run-1868 使用原始 103 个训练分片，静态索引构建配置为 32 个线程。若暂时没有符合四卡规格的空闲节点，可以正常进入该池的分布式训练队列。调度及资源回收由 QZ 完成。
 
 在启动命令中填写实际代码目录和运行编号。
 
 ```bash
 cd /path/to/convex_homework
-exec bash anvil/run.sh run-501
+exec python3 -m cplm.replay run-1901
 ```
 
 启动器使用 `torch.distributed.run --standalone --nproc-per-node=4`，在同一个任务内启动 4 个训练进程。正式入口收集每个 worker 的 GPU 名称及 UUID、完整日志和累计计时。
@@ -45,7 +45,7 @@ exec bash anvil/run.sh run-501
 ## 3. 查看进度，结束与复跑
 
 - 在任务详情页确认所属项目、实际 GPU 数和卡型、作业状态与日志。排队时记录该任务的 ID 以便继续查看。
-- 作业进入运行状态后，日志会按训练步输出 `train_loss`。程序完成验证后写入 `validation_step`、`val_loss` 和 `wall_clock_seconds`。也可从共享存储读取本次输出目录中的`stdout.txt`、课程 TXT 和 `validation_audit.json`。
+- 作业进入运行状态后，日志会按训练步输出 `train_loss`。程序完成验证后写入 `validation_step`、`val_loss` 和 `wall_clock_seconds`。也可从共享存储读取本次输出目录中的`stdout.txt`、课程 TXT 和 `validations.jsonl`。
 - 正常结束后核对退出状态和结果，平台会在成功保留时间结束后释放卡。需要主动结束或排队模式选错时在任务详情页停止或撤回自己的任务。
 - 失败时查任务日志与生成的文件，修好路径、依赖或资源问题后使用新任务名和新运行编号重新提交。正式复跑从随机初始参数开始。每个运行编号对应独立的本地及公共提交目录。
 

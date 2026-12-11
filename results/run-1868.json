@@ -1,0 +1,286 @@
+{
+  "run": 1868,
+  "leaderboard_log_id": 207,
+  "log_sha256": "2d888f18df159165018d9c79bf17d3a0b215ca7e5539eb98ca7862c6a834880a",
+  "submission_path": "submissions/concave-pessimization/run-1868",
+  "world_size": 4,
+  "device_type": "NVIDIA H200",
+  "initialization": "random",
+  "parameters": {
+    "dense": 185102275,
+    "ngram": 1791229952,
+    "total": 1976332227,
+    "ngram_rows": 3498496,
+    "ngram_dim": 512,
+    "chain_gate": 12357,
+    "joint_correction": 154,
+    "deployed": 1976344738
+  },
+  "evaluation": {
+    "step": 717,
+    "val_loss": 3.279769379790144,
+    "wall_clock_seconds": 15.679149162955582,
+    "targets": 10000000,
+    "parameters": 1976344738,
+    "validation_shard_sha256": "5b95c8e0966f0861685b307b23dc5ae42b228ef74b28cb499784ae021f201640",
+    "scoring_vocab_size": 50257,
+    "validation_chunk_tokens": 208384,
+    "validation_tokens": 10002432,
+    "train_sampler": "mixed",
+    "corpus_order": 14,
+    "evaluation_softmax": "fused",
+    "ngram_row_layout": "striped-four",
+    "ngram_direct_receive": true,
+    "ngram_overlap_local_load": true,
+    "peak_gib": 32.571898460388184
+  },
+  "independent_evaluation": {
+    "targets": 10000000,
+    "val_loss": 3.2797680128747517,
+    "delta": -1.3669153924311672e-06,
+    "scoring_vocab_size": 50257,
+    "probability_probe": {
+      "position": 31,
+      "corpus_counts_match": true,
+      "document_probabilities_match": true,
+      "neural_prefix_mass": 0.999998927116394,
+      "neural_target_loss": 0.3170227110385895,
+      "neural_batched_target_loss": 0.3170219659805298,
+      "mixture_prefix_mass": 0.999999290328224,
+      "mixture_target_loss": 0.5223758371864446,
+      "mixture_batched_target_loss": 0.5223750472068787,
+      "future_perturbation": {
+        "fixed_targets": 32,
+        "changed_future_inputs": 208053,
+        "document_boundaries_preserved": true,
+        "max_hidden_difference": 0.0,
+        "max_neural_nll_difference": 0.0
+      }
+    },
+    "prompt_check_passed": true
+  },
+  "recipe": {
+    "NUM_SCHEDULED_ITERATIONS": "707",
+    "MODEL_DIM": "512",
+    "NGRAM_DIM": "512",
+    "NGRAM_ROWS": "3498496",
+    "TRAIN_SEED": "2",
+    "LR_SCALE": "1.048",
+    "AI_FULL_SHARDS": "32",
+    "AI_LOW_SHARDS": "12",
+    "AI_COUNT_SHARDS": "103",
+    "AI_BUILD_THREADS": "32",
+    "COURSE_NGRAM_STRIPED": "1",
+    "COURSE_NGRAM_DIRECT_RECEIVE": "1",
+    "COURSE_NGRAM_OVERLAP_LOCAL_LOAD": "1",
+    "COURSE_TRAIN_SAMPLER": "mixed",
+    "COURSE_VAL_CHUNK_TOKENS": "208384",
+    "AI_MAX_CORPUS_ORDER": "14",
+    "EVAL_CE_SLAB_ROWS": "65536",
+    "COURSE_EVAL_SOFTMAX": "fused",
+    "COURSE_RESERVE_PREFIX_TARGETS": "1"
+  },
+  "warmup": {
+    "data": "training-only FineWeb batches for graph capture with zero retrieval hints; synthetic random GPT-2 IDs for no-grad evaluation; synthetic tokens for count-kernel compilation",
+    "seconds": 291.8406317299232,
+    "training_graph_steps": 24,
+    "count_allocation_and_warmup_seconds": 25.646713721915148,
+    "total_setup_and_warmup_seconds": 333.35979295603465,
+    "warmup_learning_rate_multiplier": 0.05,
+    "formal_learning_rate_multiplier": 1.0,
+    "independent_capture_weight_resets": 25,
+    "restored": [
+      "model and optimizer",
+      "gradient buffers, n-gram shard and sparse Adam",
+      "YaRN, schedule and embedding replica",
+      "sampled softmax state, FP8 snapshots",
+      "Python, NumPy, CPU and local CUDA RNG"
+    ],
+    "reset_checks_per_rank": [
+      {
+        "model_state_entries": 28,
+        "optimizer_state_entries": 81,
+        "sparse_table_and_moments_zero": true,
+        "rank": 0,
+        "fused_equalizer_verified_banks": [
+          "mlp_bank",
+          "qk_bank",
+          "vo_bank"
+        ]
+      },
+      {
+        "model_state_entries": 28,
+        "optimizer_state_entries": 81,
+        "sparse_table_and_moments_zero": true,
+        "rank": 1,
+        "fused_equalizer_verified_banks": [
+          "mlp_bank",
+          "qk_bank",
+          "vo_bank"
+        ]
+      },
+      {
+        "model_state_entries": 28,
+        "optimizer_state_entries": 81,
+        "sparse_table_and_moments_zero": true,
+        "rank": 2,
+        "fused_equalizer_verified_banks": [
+          "mlp_bank",
+          "qk_bank",
+          "vo_bank"
+        ]
+      },
+      {
+        "model_state_entries": 28,
+        "optimizer_state_entries": 81,
+        "sparse_table_and_moments_zero": true,
+        "rank": 3,
+        "fused_equalizer_verified_banks": [
+          "mlp_bank",
+          "qk_bank",
+          "vo_bank"
+        ]
+      }
+    ]
+  },
+  "formal_timeline": {
+    "formal_startup": {
+      "mode": "parallel",
+      "first_shard": "fineweb_train_000001.bin",
+      "jobs_submitted_at_seconds": 3.307999577373266e-05,
+      "first_shard_started_at_seconds": 0.00021051301155239344,
+      "prefix_started_at_seconds": 0.00048405700363218784,
+      "prefix_ready_at_seconds": 0.03576669201720506,
+      "first_shard_ready_at_seconds": 0.1761193509446457,
+      "first_shard_consumed_at_seconds": 0.28921411093324423,
+      "first_step_enqueued_at_seconds": 0.3929042980307713
+    },
+    "online_index_init_host_seconds": 0.14156557596288621,
+    "corpus_load_started_at_seconds": 0.287385226925835,
+    "before_first_step_host": 0.28846795798745006,
+    "validation_io_started_at_seconds": 12.490871526999399,
+    "validation_count_enqueued_host_seconds": 12.746785633964464,
+    "final_step_host": 14.333543165936135,
+    "validation_digest_completed_host_seconds": 14.333620114950463,
+    "corpus_ready_wait_host_seconds": 5.090842023491859e-07,
+    "count_enqueue_host_seconds": 0.0007066719699651003,
+    "index_and_gate_host": 14.835508047020994,
+    "training_and_validation_preparation_synchronized": 14.849076660932042,
+    "exact_count_gpu_seconds": 0.17164822387695314,
+    "reduce_counts_gpu_seconds": 0.0009247999787330627,
+    "newton_fit_gpu_seconds": 0.047215679168701175,
+    "hidden_gate_fit_gpu_seconds": 0.07032524871826172,
+    "joint_selector_fit_gpu_seconds": 0.040352577209472655,
+    "validation_count_gpu_seconds": 0.006280128002166748,
+    "validation_count_enqueue_step": 664,
+    "validation_count_local_gpu_seconds": 0.43575079345703127,
+    "corpus_load_finished_at_seconds": 3.3880265499465168,
+    "static_index_timings": {
+      "3": {
+        "shards": 12,
+        "shard_names": [
+          "fineweb_train_000003.bin",
+          "fineweb_train_000004.bin",
+          "fineweb_train_000005.bin",
+          "fineweb_train_000006.bin",
+          "fineweb_train_000007.bin",
+          "fineweb_train_000008.bin",
+          "fineweb_train_000009.bin",
+          "fineweb_train_000010.bin",
+          "fineweb_train_000011.bin",
+          "fineweb_train_000012.bin",
+          "fineweb_train_000013.bin",
+          "fineweb_train_000014.bin"
+        ],
+        "started_at_seconds": 3.1479373140027747,
+        "ready_at_seconds": 6.019036198966205,
+        "allocation_seconds": 0.03521904500667006,
+        "build_seconds": 2.7082923359703273,
+        "post_build_seconds": 0.12758750398643315
+      },
+      "2": {
+        "shards": 12,
+        "shard_names": [
+          "fineweb_train_000003.bin",
+          "fineweb_train_000004.bin",
+          "fineweb_train_000005.bin",
+          "fineweb_train_000006.bin",
+          "fineweb_train_000007.bin",
+          "fineweb_train_000008.bin",
+          "fineweb_train_000009.bin",
+          "fineweb_train_000010.bin",
+          "fineweb_train_000011.bin",
+          "fineweb_train_000012.bin",
+          "fineweb_train_000013.bin",
+          "fineweb_train_000014.bin"
+        ],
+        "started_at_seconds": 0.2131442290265113,
+        "ready_at_seconds": 3.147866372950375,
+        "allocation_seconds": 0.08936224691569805,
+        "build_seconds": 2.76579595298972,
+        "post_build_seconds": 0.07956394401844591
+      },
+      "6": {
+        "shards": 32,
+        "shard_names": [
+          "fineweb_train_000003.bin",
+          "fineweb_train_000004.bin",
+          "fineweb_train_000005.bin",
+          "fineweb_train_000006.bin",
+          "fineweb_train_000007.bin",
+          "fineweb_train_000008.bin",
+          "fineweb_train_000009.bin",
+          "fineweb_train_000010.bin",
+          "fineweb_train_000011.bin",
+          "fineweb_train_000012.bin",
+          "fineweb_train_000013.bin",
+          "fineweb_train_000014.bin",
+          "fineweb_train_000015.bin",
+          "fineweb_train_000016.bin",
+          "fineweb_train_000017.bin",
+          "fineweb_train_000018.bin",
+          "fineweb_train_000019.bin",
+          "fineweb_train_000020.bin",
+          "fineweb_train_000021.bin",
+          "fineweb_train_000022.bin",
+          "fineweb_train_000023.bin",
+          "fineweb_train_000024.bin",
+          "fineweb_train_000025.bin",
+          "fineweb_train_000026.bin",
+          "fineweb_train_000027.bin",
+          "fineweb_train_000028.bin",
+          "fineweb_train_000029.bin",
+          "fineweb_train_000030.bin",
+          "fineweb_train_000031.bin",
+          "fineweb_train_000032.bin",
+          "fineweb_train_000033.bin",
+          "fineweb_train_000034.bin"
+        ],
+        "started_at_seconds": 6.019108630018309,
+        "ready_at_seconds": 11.865461762994528,
+        "allocation_seconds": 0.04082450596615672,
+        "build_seconds": 5.535373826045543,
+        "post_build_seconds": 0.2701548009645194
+      }
+    },
+    "first_eligible_hint_steps": {
+      "2": 251,
+      "3": 251,
+      "6": 466
+    },
+    "first_static_hint_steps_rank0": {
+      "2": 251,
+      "3": 330,
+      "6": 638
+    },
+    "evaluation_seconds": 0.8300725020235404
+  },
+  "software": {
+    "torch": "2.10.0+cu128",
+    "triton": "3.6.0",
+    "numpy": "2.5.5",
+    "tiktoken": "0.12.0"
+  },
+  "source_count": 104,
+  "official_receipt": true
+}
